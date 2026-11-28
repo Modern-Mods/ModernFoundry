@@ -1902,3 +1902,34 @@
 - Exact artifact verified: `build/libs/ModernFoundry-1.21.1-4.1.8-NeoForge.jar`; SHA-256 `dd521e890c39bc1a78b5a4c2fa2878fd6f2ec9f12de9ca63e76e29fdf7470ae9`.
 - Manual validation: none in-game for 4.1.8 itself.
 - Tests created or run: none (`testJunit` reported NO-SOURCE).
+
+## 2026-11-28 - Drop table and smeltery inventories when blocks are broken
+
+**Prompt / Task**
+- Fix items disappearing when a crafting table with items in its inventory is broken in a modpack. `TASK.md` was empty, so the user request defined the scope.
+
+**What Changed**
+- Added `DroppingInventoryBlock`, which looks up the item capability with the old block state and block entity during `onRemove`.
+- `TableBlock`, `ControllerBlock`, `CastingTankBlock`, and `SearedDuctBlock` now extend it.
+- Removed `ChestBlock.onRemove`, now covered by the base class; its `dropInventoryItems` override (including the `dropsItems` flag) is kept.
+
+**Steps Taken**
+- Disassembled Hilt's `InventoryBlock` (identical bytecode in the 1.12, 1.13, and 1.14 jars) and NeoForge 21.1.250's `BlockCapability` and `LevelChunk`.
+- Root cause: `LevelChunk.setBlockState` writes the new state before calling `onRemove`. Hilt calls `level.getCapability(..., pos, null)`, which resolves providers from the new state (air) and returns `null`.
+- Checked item capability registrations and the affected blocks' loot tables.
+
+**Architecture / Module Ownership**
+- Relevant class/module change: new `shared/block/DroppingInventoryBlock`; four superclass changes.
+- Owning module/system: shared inventory blocks (tables and smeltery).
+- Existing logic reused or extracted: Hilt's `dropInventoryItems` and the registered NeoForge item capabilities.
+- Net line change: 5 files edited (+7/-19) plus the new class.
+- New files: `src/main/java/modernmods/modernfoundry/shared/block/DroppingInventoryBlock.java`.
+- Build files updated: none.
+
+**Rationale / Tradeoffs**
+- The defect is in Hilt, whose jar in `libs/` is read-only. The mod-side override covers Modern Foundry blocks; fixing Hilt's lookup upstream is still recommended. Dropping empties the stacks, so a fixed Hilt would not drop them a second time.
+
+**Build / Validation**
+- Production build: `sh gradlew build` passed with `-Pneogradle.subsystems.decompiler.maxMemory=3g -Pneogradle.subsystems.decompiler.maxThreads=2`. The first attempt, without them, failed when the kernel OOM killer stopped the decompiler.
+- Tests created or run: a temporary headless GameTest (`runGameTestServer`) filled and broke 16 blocks: 6 tables/anvils, 3 chests, 3 casting tables/basins, casting tank, melter, heater, and duct. All dropped every inserted item, with no copy found in the dropped block item. With the new drop call disabled, all 16 dropped zero (chests included only because their own handler had been removed). The test, its structure, and the temporary run configuration were removed afterwards. `testJunit` reported NO-SOURCE.
+- Not covered: smeltery and foundry controllers (no item slots without a formed structure), breaking by a player or explosion, and manual client or modpack validation.

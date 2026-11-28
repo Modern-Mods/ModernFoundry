@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import modernmods.hilt.block.InventoryBlock;
+import modernmods.modernfoundry.shared.block.DroppingInventoryBlock;
 import modernmods.hilt.util.BlockEntityHelper;
 import modernmods.modernfoundry.library.utils.NBTTags;
 import modernmods.modernfoundry.library.utils.TagUtil;
@@ -39,7 +39,7 @@ import javax.annotation.Nullable;
 
 import static modernmods.modernfoundry.smeltery.block.component.SearedTankBlock.LIGHT;
 
-public class CastingTankBlock extends InventoryBlock implements ITankBlock, EntityBlock {
+public class CastingTankBlock extends DroppingInventoryBlock implements ITankBlock, EntityBlock {
   public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
   public CastingTankBlock(Properties properties) {

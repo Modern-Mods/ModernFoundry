@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.HitResult;
-import modernmods.hilt.block.InventoryBlock;
+import modernmods.modernfoundry.shared.block.DroppingInventoryBlock;
 import modernmods.hilt.block.RetexturedBlock;
 import modernmods.hilt.util.BlockEntityHelper;
 import modernmods.hilt.util.RetexturedHelper;
@@ -35,7 +35,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /** Filtering drain block, have to reimplement either inventory block logic or seared block logic unfortunately */
-public class SearedDuctBlock extends InventoryBlock {
+public class SearedDuctBlock extends DroppingInventoryBlock {
   public static final BooleanProperty IN_STRUCTURE = SearedBlock.IN_STRUCTURE;
   public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
   public SearedDuctBlock(Properties properties) {

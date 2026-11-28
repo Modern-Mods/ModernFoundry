@@ -18,13 +18,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.pathfinder.PathType;
-import modernmods.hilt.block.InventoryBlock;
+import modernmods.modernfoundry.shared.block.DroppingInventoryBlock;
 import modernmods.modernfoundry.smeltery.block.component.SearedBlock;
 
 import javax.annotation.Nullable;
 
 /** Shared logic for all multiblock structure controllers */
-public abstract class ControllerBlock extends InventoryBlock {
+public abstract class ControllerBlock extends DroppingInventoryBlock {
   public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
   public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
   public static final BooleanProperty IN_STRUCTURE = SearedBlock.IN_STRUCTURE;
