@@ -56,3 +56,6 @@
 
 ## 2026-08-17 - Suggestions after latest JAR build
 - Perform the existing fresh-world client and dedicated-server smoke tests before treating the 4.1.4 JAR as runtime-validated.
+
+## 2026-11-28 - Suggestions after inventory drop fix
+- Fix `InventoryBlock.onRemove` in Hilt to pass the old state and block entity to the item capability lookup, since other mods built on it are likely affected too.

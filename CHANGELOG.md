@@ -140,3 +140,6 @@
     * Restored the `armor_trims` texture atlas and the trim, banner, and fallback textures in the blocks atlas, so trims in cobalt, slimesteel, slime crystals, and the other Modern Foundry materials render on worn armor and on Modern Foundry armor and shield icons.
 * Built and verified the Modern Foundry 1.21.1-4.1.8 NeoForge JAR.
     * SHA-256: `dd521e890c39bc1a78b5a4c2fa2878fd6f2ec9f12de9ca63e76e29fdf7470ae9`.
+* Fixed items disappearing when breaking tables and smeltery blocks that hold items.
+    * Crafting Station, Tinker Station, Part Builder, Modifier Worktable, anvils, casting tables and basins, casting tanks, melters, heaters, and ducts now drop their contents. Smeltery and foundry controllers use the same fix.
+    * Hilt looked up the inventory after the block had already been replaced, so it found nothing. Items lost before this fix cannot be recovered.

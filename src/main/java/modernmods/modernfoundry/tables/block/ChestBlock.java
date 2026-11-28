@@ -97,17 +97,6 @@ public class ChestBlock extends TabbedTableBlock {
   }
 
   @Override
-  public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-    if (state.getBlock() != newState.getBlock() && dropsItems) {
-      BlockEntity te = worldIn.getBlockEntity(pos);
-      if (te instanceof AbstractChestBlockEntity chest) {
-        dropInventoryItems(state, worldIn, pos, chest.getItemHandler());
-      }
-    }
-    super.onRemove(state, worldIn, pos, newState, isMoving);
-  }
-
-  @Override
   protected void dropInventoryItems(BlockState state, Level worldIn, BlockPos pos, IItemHandler inventory) {
     if (dropsItems) {
       for (int slot = 0; slot < inventory.getSlots(); slot++) {

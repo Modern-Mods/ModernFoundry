@@ -19,14 +19,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.level.BlockGetter;
-import modernmods.hilt.block.InventoryBlock;
 
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 
 /**
  * Inventory block with directions and waterlogging
  */
-public abstract class TableBlock extends InventoryBlock implements SimpleWaterloggedBlock {
+public abstract class TableBlock extends DroppingInventoryBlock implements SimpleWaterloggedBlock {
 
   protected static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
   private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
