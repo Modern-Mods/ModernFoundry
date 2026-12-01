@@ -218,6 +218,13 @@ repositories {
         name 'Dogforce Games'
         url 'https://www.dogforce-games.com/maven/'
     }
+    maven { // Polymorph
+        name 'Modrinth'
+        url 'https://api.modrinth.com/maven'
+        content {
+            includeGroup "maven.modrinth"
+        }
+    }
     maven {
         url "https://www.cursemaven.com"
         content {
@@ -242,6 +249,9 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     // at runtime, use the full JEI jar
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+
+    // compile against Polymorph for the optional crafting station support, it is not required at runtime
+    compileOnly "maven.modrinth:tagwiZkJ:${polymorph_version_id}"
 
     // implementation fg.deobf("mcjty.theoneprobe:TheOneProbe-${minecraft_base_version}:${minecraft_base_version}-${probe_version}")
 
@@ -282,6 +292,7 @@ tasks.named('processResources', ProcessResources).configure {
         'hilt_range': hilt_range,
         'hilt_version': hilt_version,
         'jei_range': jei_range,
+        'polymorph_range': polymorph_range,
         'json_things_range': json_things_range
     ]
     inputs.properties replaceProperties

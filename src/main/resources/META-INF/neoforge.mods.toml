@@ -43,6 +43,13 @@ Build tools, refine materials, and master the Modern Foundry.
     side="BOTH"
 
 [[dependencies.modernfoundry]]
+    modId="polymorph"
+    type="optional"
+    versionRange="${polymorph_range}"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.modernfoundry]]
     modId="jsonthings"
     type="optional"
     versionRange="${json_things_range}"

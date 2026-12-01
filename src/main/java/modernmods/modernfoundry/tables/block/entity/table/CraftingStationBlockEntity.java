@@ -4,6 +4,7 @@ import lombok.Getter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -21,6 +22,8 @@ import modernmods.modernfoundry.compat.neoforged.neoforge.common.util.LazyOption
 import modernmods.modernfoundry.compat.neoforged.neoforge.event.ForgeEventFactory;
 import modernmods.modernfoundry.TConstruct;
 import modernmods.modernfoundry.common.network.TinkerNetwork;
+import modernmods.modernfoundry.plugin.polymorph.PolymorphPlugin;
+import modernmods.modernfoundry.plugin.polymorph.PolymorphRecipes;
 import modernmods.modernfoundry.shared.inventory.ConfigurableInvWrapperCapability;
 import modernmods.modernfoundry.tables.TinkerTables;
 import modernmods.modernfoundry.tables.block.entity.inventory.CraftingContainerWrapper;
@@ -39,6 +42,9 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
   /** Last crafted crafting recipe */
   @Nullable
   private RecipeHolder<CraftingRecipe> lastRecipe;
+  /** Last player who opened the station or picked a recipe, only used with Polymorph. All viewers share one result. */
+  @Nullable
+  private ServerPlayer recipeUser;
   /** Result inventory, lazy loads results */
   @Getter
   private final LazyResultContainer craftingResult;
@@ -67,7 +73,15 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
 
   @Override
   public ItemStack calcResult(@Nullable Player player) {
-    if (this.level == null || isEmpty()) {
+    if (this.level == null) {
+      return ItemStack.EMPTY;
+    }
+    ServerPlayer chooser = findRecipeChooser(player);
+    if (isEmpty()) {
+      // Polymorph needs to hear about the empty grid, otherwise it keeps showing the previous recipe list
+      if (chooser != null) {
+        PolymorphRecipes.findRecipe(chooser, CraftingInput.EMPTY);
+      }
       return ItemStack.EMPTY;
     }
     // assume empty unless we learn otherwise
@@ -81,7 +95,11 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
       RecipeHolder<CraftingRecipe> recipe = lastRecipe;
       // if it does not match, find a new recipe
       // note we intentionally have no player access during matches, that could lead to an unstable recipe
-      if (recipe == null || !recipe.value().matches(input, this.level)) {
+      if (chooser != null) {
+        // always ask, as the cached recipe may no longer be the selected one even if it still matches
+        recipe = PolymorphRecipes.findRecipe(chooser, input);
+      }
+      else if (recipe == null || !recipe.value().matches(input, this.level)) {
         recipe = manager.getRecipeFor(RecipeType.CRAFTING, input, this.level).orElse(null);
       }
 
@@ -103,6 +121,43 @@ public class CraftingStationBlockEntity extends RetexturedTableBlockEntity imple
       ForgeHooks.setCraftingPlayer(null);
     }
     return result;
+  }
+
+  /**
+   * Recalculates the result using the recipe the player selected in Polymorph, then syncs it
+   * @param player  Player with this station open
+   */
+  public void refreshRecipe(ServerPlayer player) {
+    this.recipeUser = player;
+    // forgetting the recipe ensures the new one is sent to the clients
+    this.lastRecipe = null;
+    this.craftingResult.clearContent();
+    this.craftingResult.getResult();
+    player.containerMenu.broadcastChanges();
+  }
+
+  /**
+   * Finds the player whose Polymorph selection applies. The result is usually calculated without a player, so we cannot rely on the parameter.
+   * @param player  Player passed to the calculation, if any
+   * @return  Player with this station open, or null if there is none or Polymorph is not installed
+   */
+  @Nullable
+  private ServerPlayer findRecipeChooser(@Nullable Player player) {
+    if (!PolymorphPlugin.isLoaded() || !(this.level instanceof ServerLevel serverLevel)) {
+      return null;
+    }
+    if (player instanceof ServerPlayer serverPlayer && isUsing(serverPlayer)) {
+      return serverPlayer;
+    }
+    if (recipeUser != null && !recipeUser.isRemoved() && isUsing(recipeUser)) {
+      return recipeUser;
+    }
+    return serverLevel.players().stream().filter(this::isUsing).findFirst().orElse(null);
+  }
+
+  /** Checks if the player currently has this station open */
+  private boolean isUsing(Player player) {
+    return player.containerMenu instanceof CraftingStationContainerMenu menu && menu.getTile() == this;
   }
 
   /**
