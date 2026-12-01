@@ -49,6 +49,8 @@ Server-side modifiable-tool block breaking uses the shared harvest path, preserv
 
 FTB Ultimine can use Modern Foundry's primary and stone mining tools when both mods are installed; ordinary tools and weapons remain unchanged.
 
+When Polymorph is installed, the Crafting Station shows its recipe selection button for conflicting recipes. Players viewing the same station share one result.
+
 ### Materials, fluids, and traits
 
 Materials affect the statistics and behavior of the parts they make up. The repository includes materials such as cobalt, steel, slimesteel, amethyst bronze, rose gold, pig iron, cinderslime, Queen's Slime, manyullyn, hepatizon, knightmetal, Knightslime, soulsteel, and additional material families loaded from data.

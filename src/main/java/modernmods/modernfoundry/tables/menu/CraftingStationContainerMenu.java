@@ -1,11 +1,13 @@
 package modernmods.modernfoundry.tables.menu;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import modernmods.modernfoundry.plugin.polymorph.PolymorphPlugin;
 import modernmods.modernfoundry.tables.TinkerTables;
 import modernmods.modernfoundry.tables.block.entity.table.CraftingStationBlockEntity;
 import modernmods.modernfoundry.tables.menu.slot.PlayerSensitiveLazyResultSlot;
@@ -98,7 +100,12 @@ public class CraftingStationContainerMenu extends TabbedContainerMenu<CraftingSt
 
   @Override
   public void slotsChanged(Container inventoryIn) {
-    // handled in TE item display logic
+    // grid changes are handled in TE item display logic
+    // Polymorph calls this with the player inventory after the player picks a recipe
+    if (PolymorphPlugin.isLoaded() && tile != null && inventoryIn instanceof Inventory inventory
+        && inventory.player instanceof ServerPlayer player && player.containerMenu == this) {
+      tile.refreshRecipe(player);
+    }
   }
 
   @Override

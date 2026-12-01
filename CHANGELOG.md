@@ -140,3 +140,5 @@
     * Restored the `armor_trims` texture atlas and the trim, banner, and fallback textures in the blocks atlas, so trims in cobalt, slimesteel, slime crystals, and the other Modern Foundry materials render on worn armor and on Modern Foundry armor and shield icons.
 * Built and verified the Modern Foundry 1.21.1-4.1.8 NeoForge JAR.
     * SHA-256: `dd521e890c39bc1a78b5a4c2fa2878fd6f2ec9f12de9ca63e76e29fdf7470ae9`.
+* Added optional Polymorph support to the Crafting Station.
+    * Conflicting recipes now show the Polymorph selection button, and the station crafts the selected recipe. All players viewing the same station share one result.

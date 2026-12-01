@@ -1902,3 +1902,34 @@
 - Exact artifact verified: `build/libs/ModernFoundry-1.21.1-4.1.8-NeoForge.jar`; SHA-256 `dd521e890c39bc1a78b5a4c2fa2878fd6f2ec9f12de9ca63e76e29fdf7470ae9`.
 - Manual validation: none in-game for 4.1.8 itself.
 - Tests created or run: none (`testJunit` reported NO-SOURCE).
+
+## 2026-12-01 - Add Crafting Station Polymorph support
+
+**Prompt / Task**
+- Make Polymorph work in the Crafting Station. `TASK.md` was empty, so the user request defined the scope.
+
+**What Changed**
+- Added `plugin/polymorph`: recipe lookup, recipe button, and recalculation when the station opens.
+- `CraftingStationBlockEntity` asks Polymorph for the recipe while a player has the station open; `CraftingStationContainerMenu.slotsChanged` applies a new selection.
+- Added Polymorph as a `compileOnly` Modrinth dependency and an optional entry in `neoforge.mods.toml`.
+
+**Steps Taken**
+- Read Polymorph 1.1.0 bytecode: it applies a selection through `AbstractContainerMenu.slotsChanged`, and cannot find the station's result slot on its own. The station also reused its cached recipe and usually calculated without a player.
+
+**Architecture / Module Ownership**
+- Relevant class/module change: `CraftingStationBlockEntity`, `CraftingStationContainerMenu`, new `plugin/polymorph`.
+- Owning module/system: crafting station and optional integrations.
+- Existing logic reused or extracted: Polymorph's player recipe data and widget; the station's existing recipe sync.
+- Net line change: see the diff; new code is mostly the plugin package.
+- New files: `PolymorphPlugin`, `PolymorphClientPlugin`, `PolymorphRecipes`, `PolymorphWidget` in `src/main/java/modernmods/modernfoundry/plugin/polymorph/`.
+- Build files updated: `build.gradle`, `gradle.properties`, `src/main/resources/META-INF/neoforge.mods.toml`.
+
+**Rationale / Tradeoffs**
+- Polymorph types stay in classes that are only reached after a mod-loaded check, so the mod does not require it. Without Polymorph, or with no player at the station, recipe lookup is unchanged.
+- With Polymorph and a player at the station, the recipe is looked up on every server recalculation instead of reusing the cached one.
+- The station has one result shared by all viewers; the selection of the last player to open it or pick a recipe applies.
+
+**Build / Validation**
+- Production build: `sh gradlew build` passed with JDK 21 and `-Pneogradle.subsystems.decompiler.maxMemory=3g -Pneogradle.subsystems.decompiler.maxThreads=2`, resolving the Polymorph dependency from the Modrinth Maven. The JAR contains the `plugin/polymorph` classes and the optional dependency entry.
+- Manual validation: the same logic, as a separate mixin mod, was installed in a modpack and the user reported it working. This source change has not been run in-game, nor tested without Polymorph.
+- Tests created or run: no new tests. The build ran `test`: 195 tests, no failures (`testJunit` reported NO-SOURCE). None covers the Polymorph integration.
