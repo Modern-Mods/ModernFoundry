@@ -140,3 +140,5 @@
     * Restored the `armor_trims` texture atlas and the trim, banner, and fallback textures in the blocks atlas, so trims in cobalt, slimesteel, slime crystals, and the other Modern Foundry materials render on worn armor and on Modern Foundry armor and shield icons.
 * Built and verified the Modern Foundry 1.21.1-4.1.8 NeoForge JAR.
     * SHA-256: `dd521e890c39bc1a78b5a4c2fa2878fd6f2ec9f12de9ca63e76e29fdf7470ae9`.
+* Fixed empty-hand right clicks doing nothing on some blocks while wearing a Modern Foundry chestplate or slime wings.
+    * The chestplate interaction only ran `useWithoutItem` before cancelling the event, so blocks reacting in `useItemOn`, such as Create's Depot and Mechanical Bearing, never received the click. It now follows the vanilla order.

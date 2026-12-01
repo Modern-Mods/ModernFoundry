@@ -1902,3 +1902,31 @@
 - Exact artifact verified: `build/libs/ModernFoundry-1.21.1-4.1.8-NeoForge.jar`; SHA-256 `dd521e890c39bc1a78b5a4c2fa2878fd6f2ec9f12de9ca63e76e29fdf7470ae9`.
 - Manual validation: none in-game for 4.1.8 itself.
 - Tests created or run: none (`testJunit` reported NO-SOURCE).
+
+## 2026-12-01 - Fix empty-hand block clicks while wearing a chestplate
+
+**Prompt / Task**
+- Create's Depot and Mechanical Bearing ignored empty-hand clicks in a modpack. `TASK.md` was empty, so the user request defined the scope.
+
+**What Changed**
+- `InteractionHandler.chestplateInteractWithBlock` now runs `useItemOn`, then `useWithoutItem` only for `PASS_TO_DEFAULT_BLOCK_INTERACTION` in the main hand.
+
+**Steps Taken**
+- Traced the bug to the chestplate handler, which cancels the event after calling only `useWithoutItem`. The user confirmed that removing the chestplate avoids it.
+- Checked the other `useWithoutItem` calls. The item frame and block fluid effect already follow the vanilla order; the harvest module is harvest-specific and was left unchanged.
+
+**Architecture / Module Ownership**
+- Relevant class/module change: `InteractionHandler`.
+- Owning module/system: tool interactions.
+- Existing logic reused or extracted: the block interaction order used by `BlockInteractFluidEffect`.
+- Net line change: +15/-1 in Java.
+- New files: none.
+- Build files updated: none.
+
+**Rationale / Tradeoffs**
+- The handler must keep cancelling the event to order the modifier hooks, so it has to perform every vanilla block step itself.
+
+**Build / Validation**
+- Production build: `sh gradlew build` passed with JDK 21 and `-Pneogradle.subsystems.decompiler.maxMemory=3g -Pneogradle.subsystems.decompiler.maxThreads=2`.
+- Manual validation: the same logic, as a separate mixin mod, was installed in a modpack, with no in-game result recorded. This source change has not been run in-game.
+- Tests created or run: no new tests. The build ran `test`: 195 tests, no failures (`testJunit` reported NO-SOURCE). None covers this interaction.
